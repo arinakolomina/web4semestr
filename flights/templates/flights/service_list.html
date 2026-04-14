@@ -1,0 +1,35 @@
+{% extends 'flights/base.html' %}
+
+{% block title %}Услуги - SkyFinder{% endblock %}
+
+{% block content %}
+    <h1>Дополнительные услуги</h1>
+    
+    <p>
+        <a href="{% url 'flights:service_create' %}" style="display: inline-block; padding: 10px 20px; background: #2ecc71; color: white; text-decoration: none; border-radius: 5px;">
+            + Добавить услугу
+        </a>
+    </p>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 10px; background: #d4edda; border-radius: 5px; margin-bottom: 15px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    {% for service in services %}
+        <div class="flight-card">
+            <h3>{{ service.name }}</h3>
+            <p><strong>Цена:</strong> {{ service.price }} ₽</p>
+            <p>{{ service.description }}</p>
+            <p>
+                <a href="{% url 'flights:service_edit' service.pk %}">Редактировать</a> |
+                <a href="{% url 'flights:service_delete' service.pk %}" style="color: red;">Удалить</a>
+            </p>
+        </div>
+    {% empty %}
+        <p>Услуг пока нет</p>
+    {% endfor %}
+{% endblock %}

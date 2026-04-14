@@ -1,0 +1,20 @@
+{% extends 'flights/base.html' %}
+
+{% block title %}Удаление услуги - SkyFinder{% endblock %}
+
+{% block content %}
+    <h1>Удаление услуги</h1>
+    
+    <div class="flight-card">
+        <p>Вы уверены, что хотите удалить услугу <strong>{{ service.name }}</strong>?</p>
+        <p>Цена: {{ service.price }} ₽</p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" style="padding: 10px 20px; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer;">
+            Да, удалить
+        </button>
+        <a href="{% url 'flights:service_list' %}" style="margin-left: 10px;">Отмена</a>
+    </form>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends 'flights/base.html' %}
+
+{% block title %}Мои бронирования - SkyFinder{% endblock %}
+
+{% block content %}
+    <h1>Мои бронирования</h1>
+    
+    <p>
+        <a href="{% url 'flights:booking_create' %}" style="display: inline-block; padding: 10px 20px; background: #2ecc71; color: white; text-decoration: none; border-radius: 5px;">
+            + Создать бронирование
+        </a>
+    </p>
+    
+    {% if messages %}
+        {% for message in messages %}
+            <div style="padding: 10px; background: {% if message.tags == 'success' %}#d4edda{% else %}#f8d7da{% endif %}; border-radius: 5px; margin-bottom: 15px;">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+    
+    {% for booking in bookings %}
+        <div class="flight-card">
+            <h3>
+                <a href="{% url 'flights:booking_detail' booking.pk %}">
+                    Бронирование #{{ booking.id }}
+                </a>
+            </h3>
+            <p><strong>Рейс:</strong> {{ booking.flight.flight_number }}</p>
+            <p><strong>Маршрут:</strong> {{ booking.flight.origin.city }} → {{ booking.flight.destination.city }}</p>
+            <p><strong>Дата:</strong> {{ booking.created_at|date:"d.m.Y H:i" }}</p>
+            <p><strong>Статус:</strong> 
+                {% if booking.is_paid %}
+                    <span style="color: green;">Оплачено</span>
+                {% else %}
+                    <span style="color: orange;">Не оплачено</span>
+                {% endif %}
+            </p>
+            <p>
+                <a href="{% url 'flights:booking_edit' booking.pk %}">Редактировать</a> |
+                <a href="{% url 'flights:booking_delete' booking.pk %}" style="color: red;">Удалить</a>
+            </p>
+        </div>
+    {% empty %}
+        <p>У вас пока нет бронирований</p>
+    {% endfor %}
+{% endblock %}

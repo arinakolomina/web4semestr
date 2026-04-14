@@ -1,0 +1,36 @@
+{% extends 'flights/base.html' %}
+
+{% block title %}{{ flight.flight_number }} - SkyFinder{% endblock %}
+
+{% block content %}
+    <h1>Рейс {{ flight.flight_number }}</h1>
+    
+    <div class="flight-detail">
+        <h2>Маршрут</h2>
+        <p>
+            <strong>Откуда:</strong> {{ flight.origin.city }} ({{ flight.origin.code }})<br>
+            <strong>Куда:</strong> {{ flight.destination.city }} ({{ flight.destination.code }})
+        </p>
+        
+        <h2>Время</h2>
+        <p>
+            <strong>Вылет:</strong> {{ flight.departure_time|date:"d.m.Y H:i" }}<br>
+            <strong>Прилёт:</strong> {{ flight.arrival_time|date:"d.m.Y H:i" }}
+        </p>
+        
+        <h2>Информация</h2>
+        <p>
+            <strong>Статус:</strong> {{ flight.get_status_display }}<br>
+            <strong>Цена:</strong> <span class="price">{{ flight.price }} ₽</span><br>
+            <strong>Оплаченных бронирований:</strong> {{ paid_count }}
+        </p>
+        
+        {% if flight.airline_logo %}
+            <img src="{{ flight.airline_logo.url }}" alt="Логотип авиакомпании" style="max-width: 200px;">
+        {% endif %}
+    </div>
+    
+    <p>
+        <a href="{% url 'flights:flight_list' %}">← Назад к списку рейсов</a>
+    </p>
+{% endblock %}

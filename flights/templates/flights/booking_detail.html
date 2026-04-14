@@ -1,0 +1,41 @@
+{% extends 'flights/base.html' %}
+
+{% block title %}Бронирование #{{ booking.id }} - SkyFinder{% endblock %}
+
+{% block content %}
+    <h1>Бронирование #{{ booking.id }}</h1>
+    
+    <div class="flight-card">
+        <h2>Информация о рейсе</h2>
+        <p><strong>Рейс:</strong> {{ booking.flight.flight_number }}</p>
+        <p><strong>Маршрут:</strong> {{ booking.flight.origin.city }} → {{ booking.flight.destination.city }}</p>
+        <p><strong>Вылет:</strong> {{ booking.flight.departure_time|date:"d.m.Y H:i" }}</p>
+        <p><strong>Цена билета:</strong> {{ booking.flight.price }} ₽</p>
+        
+        <h2>Услуги</h2>
+        {% if booking.services.all %}
+            <ul>
+                {% for service in booking.services.all %}
+                    <li>{{ service.name }} - {{ service.price }} ₽</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>Дополнительные услуги не выбраны</p>
+        {% endif %}
+        
+        <p><strong>Статус оплаты:</strong> 
+            {% if booking.is_paid %}
+                <span style="color: green;">Оплачено</span>
+            {% else %}
+                <span style="color: orange;">Не оплачено</span>
+            {% endif %}
+        </p>
+        <p><strong>Дата создания:</strong> {{ booking.created_at|date:"d.m.Y H:i" }}</p>
+    </div>
+    
+    <p>
+        <a href="{% url 'flights:booking_edit' booking.pk %}">Редактировать</a> |
+        <a href="{% url 'flights:booking_delete' booking.pk %}" style="color: red;">Удалить</a> |
+        <a href="{% url 'flights:booking_list' %}">Назад к списку</a>
+    </p>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'flights/base.html' %}
+{% load flight_tags %}
+
+{% block title %}Главная - SkyFinder{% endblock %}
+
+{% block content %}
+    <h1>Добро пожаловать в SkyFinder</h1>
+    
+    <!-- ПУНКТ: Создание  тега -->
+    <p>Текущее время: {% current_time %}</p>
+    
+    <!--  тег с контекстными переменными -->
+    <p>{% user_greeting %}</p>
+    
+    <div class="stats">
+        <h2>Статистика</h2>
+        <!--  2 шаблонных фильтра -->
+        <p>Рейсов из Москвы: {{ moscow_flights|length }}</p>
+        <p>Средняя цена билета: {{ avg_price|floatformat:2 }} ₽</p>
+    </div>
+    
+    <!--  тег, возвращающий набор запросов -->
+    <h3>Дешёвые рейсы (до 5000₽):</h3>
+    {% get_cheap_flights 3 as cheap_flights %}
+    {% for flight in cheap_flights %}
+        <div class="flight-card">
+            <strong>{{ flight.flight_number }}</strong><br>
+            {{ flight.origin.city }} → {{ flight.destination.city }}<br>
+            <span class="price">{{ flight.price }} ₽</span>
+        </div>
+    {% empty %}
+        <p>Дешёвых рейсов пока нет</p>
+    {% endfor %}
+    
+    <h3>Рейсы по расписанию (собственный менеджер):</h3>
+    {% for flight in scheduled_flights %}
+        <div class="flight-card">
+            <strong>{{ flight.flight_number }}</strong><br>
+            {{ flight.origin.city }} → {{ flight.destination.city }}<br>
+            Вылет: {{ flight.departure_time|date:"d.m.Y H:i" }}<br>
+            <span class="price">{{ flight.price }} ₽</span>
+        </div>
+    {% endfor %}
+{% endblock %}

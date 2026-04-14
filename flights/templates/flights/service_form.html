@@ -1,0 +1,16 @@
+{% extends 'flights/base.html' %}
+
+{% block title %}{{ title }} - SkyFinder{% endblock %}
+
+{% block content %}
+    <h1>{{ title }}</h1>
+    
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" style="padding: 10px 20px; background: #2ecc71; color: white; border: none; border-radius: 5px; cursor: pointer;">
+            Сохранить
+        </button>
+        <a href="{% url 'flights:service_list' %}" style="margin-left: 10px;">Отмена</a>
+    </form>
+{% endblock %}
