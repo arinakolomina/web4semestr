@@ -5,12 +5,10 @@ from django.utils import timezone
 from .models import Booking, Service, Flight
 
 
-# Создание форм из моделей
 class BookingForm(forms.ModelForm):
     class Meta:
         model = Booking
         fields = ['flight', 'services']
-        # ПУНКТ ЗАДАНИЯ: Meta widgets в формах
         widgets = {
             'flight': forms.Select(attrs={'class': 'form-control'}),
             'services': forms.CheckboxSelectMultiple(attrs={'class': 'form-check-input'}),
@@ -20,7 +18,6 @@ class BookingForm(forms.ModelForm):
             'services': 'Дополнительные услуги',
         }
 
-    #  clean_<fieldname>()
     def clean_flight(self):
         flight = self.cleaned_data.get('flight')
         if flight and flight.departure_time < timezone.now():
@@ -38,4 +35,9 @@ class ServiceForm(forms.ModelForm):
             'name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Название услуги'}),
             'price': forms.NumberInput(attrs={'class': 'form-control', 'min': '0', 'step': '0.01'}),
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 3, 'placeholder': 'Описание услуги'}),
+        }
+        labels = {
+            'name': 'Название',
+            'price': 'Цена (₽)',
+            'description': 'Описание',
         }

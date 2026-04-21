@@ -4,7 +4,22 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="163f9dc0-ab60-423f-82bf-b6dc851c5a28" name="Changes" comment="" />
+    <list default="true" id="163f9dc0-ab60-423f-82bf-b6dc851c5a28" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/db.sqlite3" beforeDir="false" afterPath="$PROJECT_DIR$/db.sqlite3" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/flights/admin.py" beforeDir="false" afterPath="$PROJECT_DIR$/flights/admin.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/flights/forms.py" beforeDir="false" afterPath="$PROJECT_DIR$/flights/forms.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/flights/migrations/0001_initial.py" beforeDir="false" afterPath="$PROJECT_DIR$/flights/migrations/0001_initial.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/flights/migrations/0002_service_bookingservice_booking_services.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/flights/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/flights/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/flights/templates/flights/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/flights/templates/flights/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/flights/templatetags/flight_tags.py" beforeDir="false" afterPath="$PROJECT_DIR$/flights/templatetags/flight_tags.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/flights/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/flights/urls.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/flights/views.py" beforeDir="false" afterPath="$PROJECT_DIR$/flights/views.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/requirements.txt" beforeDir="false" afterPath="$PROJECT_DIR$/requirements.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web4semestr/settings.py" beforeDir="false" afterPath="$PROJECT_DIR$/web4semestr/settings.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/web4semestr/urls.py" beforeDir="false" afterPath="$PROJECT_DIR$/web4semestr/urls.py" afterDir="false" />
+    </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -13,17 +28,17 @@
   <component name="FileTemplateManagerImpl">
     <option name="RECENT_TEMPLATES">
       <list>
-        <option value="Python Script" />
         <option value="HTML File" />
+        <option value="Python Script" />
       </list>
     </option>
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "associatedIndex": 8
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 8
+}</component>
   <component name="ProjectId" id="3CKswbzeenLTxMywuXr9qixAyjY" />
   <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
   <component name="ProjectViewState">
@@ -31,14 +46,14 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "DefaultHtmlFileTemplate": "HTML File",
-    "Python.main.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "git-widget-placeholder": "main"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
+    &quot;Python.main.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager">
     <configuration name="main" type="PythonConfigurationType" factoryName="Python" nameIsGenerated="true">
       <module name="web4semestr" />

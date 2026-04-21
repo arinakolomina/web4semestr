@@ -4,12 +4,12 @@ from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.db.models import Avg, Count, Q, Prefetch
 from django.utils import timezone
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from .models import Flight, Airport, Booking, Service, BookingService
 from .forms import BookingForm, ServiceForm
 
 
 def index(request):
-    # ПУНКТ ЗАДАНИЯ: select_related()
     moscow_flights = Flight.objects.select_related('origin', 'destination').filter(
         origin__city__icontains='Москва'
     ).order_by('departure_time')[:5]
@@ -44,7 +44,6 @@ def flight_list(request):
 
 
 def flight_detail(request, pk):
-    # ПУНКТ ЗАДАНИЯ: prefetch_related()
     flight = get_object_or_404(
         Flight.objects.prefetch_related(
             Prefetch('bookings', queryset=Booking.objects.filter(is_paid=True))
@@ -60,16 +59,15 @@ def flight_detail(request, pk):
     })
 
 
-# ПУНКТ ЗАДАНИЯ: Создание, редактирование, удаление бронирований
+@login_required
 def booking_create(request):
     if request.method == 'POST':
         form = BookingForm(request.POST)
         if form.is_valid():
-            booking = form.save(commit=False)  # ПУНКТ ЗАДАНИЯ: commit=False
+            booking = form.save(commit=False)
             booking.user = request.user
-            # ПУНКТ ЗАДАНИЯ: def save с commit=True
-            booking.save()  # Здесь вызывается метод save() модели с commit=True
-            form.save_m2m()  # Сохраняем связи ManyToMany
+            booking.save()
+            form.save_m2m()
             messages.success(request, 'Бронирование успешно создано!')
             return redirect('flights:booking_detail', pk=booking.pk)
     else:
@@ -78,18 +76,19 @@ def booking_create(request):
     return render(request, 'flights/booking_form.html', {'form': form, 'title': 'Создание бронирования'})
 
 
+@login_required
 def booking_detail(request, pk):
-    # ПУНКТ: select_related для оптимизации
     booking = get_object_or_404(
         Booking.objects.select_related('user', 'flight__origin', 'flight__destination')
-        .prefetch_related('services'),
+                       .prefetch_related('services'),
         pk=pk
     )
     return render(request, 'flights/booking_detail.html', {'booking': booking})
 
 
+@login_required
 def booking_edit(request, pk):
-    booking = get_object_or_404(Booking, pk=pk)
+    booking = get_object_or_404(Booking, pk=pk, user=request.user)
 
     if request.method == 'POST':
         form = BookingForm(request.POST, instance=booking)
@@ -103,8 +102,9 @@ def booking_edit(request, pk):
     return render(request, 'flights/booking_form.html', {'form': form, 'title': 'Редактирование бронирования'})
 
 
+@login_required
 def booking_delete(request, pk):
-    booking = get_object_or_404(Booking, pk=pk)
+    booking = get_object_or_404(Booking, pk=pk, user=request.user)
 
     if request.method == 'POST':
         booking.delete()
@@ -114,17 +114,20 @@ def booking_delete(request, pk):
     return render(request, 'flights/booking_confirm_delete.html', {'booking': booking})
 
 
+@login_required
 def booking_list(request):
-    bookings = Booking.objects.select_related('user', 'flight').all().order_by('-created_at')
+    bookings = Booking.objects.select_related('user', 'flight').filter(
+        user=request.user
+    ).order_by('-created_at')
     return render(request, 'flights/booking_list.html', {'bookings': bookings})
 
 
-# CRUD для услуг
 def service_list(request):
     services = Service.objects.all()
     return render(request, 'flights/service_list.html', {'services': services})
 
 
+@login_required
 def service_create(request):
     if request.method == 'POST':
         form = ServiceForm(request.POST)
@@ -138,6 +141,7 @@ def service_create(request):
     return render(request, 'flights/service_form.html', {'form': form, 'title': 'Добавление услуги'})
 
 
+@login_required
 def service_edit(request, pk):
     service = get_object_or_404(Service, pk=pk)
 
@@ -153,6 +157,7 @@ def service_edit(request, pk):
     return render(request, 'flights/service_form.html', {'form': form, 'title': 'Редактирование услуги'})
 
 
+@login_required
 def service_delete(request, pk):
     service = get_object_or_404(Service, pk=pk)
 
