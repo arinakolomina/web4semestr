@@ -1,0 +1,49 @@
+{% extends 'flights/base.html' %}
+
+{% block title %}Редактирование бронирования — SkyFinder{% endblock %}
+
+{% block content %}
+    <h1 style="margin-bottom: 20px; text-align: center;">Редактирование бронирования №{{ booking.id }}</h1>
+
+    <div style="max-width: 480px; margin: 0 auto;">
+        <div class="card" style="padding: 24px;">
+            <div style="margin-bottom: 20px;">
+                <div style="font-weight: 600; color: var(--text-light); font-size: 13px; margin-bottom: 4px;">Рейс</div>
+                <div style="font-size: 18px; font-weight: 700;">{{ booking.flight.flight_number }}</div>
+                <div style="color: var(--text-light);">{{ booking.flight.origin.city }} → {{ booking.flight.destination.city }}</div>
+                <div style="color: var(--text-light); font-size: 14px;">{{ booking.flight.departure_time|date:"d.m.Y H:i" }}</div>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <div style="font-weight: 600; color: var(--text-light); font-size: 13px; margin-bottom: 4px;">Текущий статус</div>
+                {% if booking.is_paid %}
+                    <span class="card-badge badge-green" style="font-size: 14px;">Оплачено</span>
+                {% else %}
+                    <span class="card-badge" style="background: #fee2e2; color: #991b1b; font-size: 14px;">Не оплачено</span>
+                {% endif %}
+            </div>
+
+            <form method="post">
+                {% csrf_token %}
+                <div style="margin-bottom: 20px;">
+                    <div style="font-weight: 600; font-size: 14px; margin-bottom: 10px;">Изменить статус оплаты</div>
+                    <div style="display: flex; gap: 16px;">
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 10px 16px; border: 2px solid #e0e0e0; border-radius: 10px; flex: 1; justify-content: center;">
+                            <input type="radio" name="is_paid" value="1" {% if booking.is_paid %}checked{% endif %}>
+                            <span style="font-weight: 500;">Оплачено</span>
+                        </label>
+                        <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 10px 16px; border: 2px solid #e0e0e0; border-radius: 10px; flex: 1; justify-content: center;">
+                            <input type="radio" name="is_paid" value="0" {% if not booking.is_paid %}checked{% endif %}>
+                            <span style="font-weight: 500;">Не оплачено</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 24px; justify-content: center;">
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                    <a href="{% url 'flights:booking_list' %}" class="btn btn-outline">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}

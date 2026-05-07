@@ -1,0 +1,308 @@
+[1mdiff --git a/flights/views.py b/flights/views.py[m
+[1mindex cb969d8..82e1fbe 100644[m
+[1m--- a/flights/views.py[m
+[1m+++ b/flights/views.py[m
+[36m@@ -1,37 +1,124 @@[m
+ # flights/views.py[m
+[31m-from django.shortcuts import render, get_object_or_404, redirect[m
+[32m+[m[32mfrom django.shortcuts import render, get_object_or_404[m
+ from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger[m
+[31m-from django.db.models import Avg, Count, Q, Prefetch[m
+[32m+[m[32mfrom django.db.models import Avg, Count, Q, Sum, Min, Max[m
+ from django.utils import timezone[m
+ from django.contrib import messages[m
+ from django.contrib.auth.decorators import login_required[m
+[31m-from .models import Flight, Airport, Booking, Service, BookingService[m
+[32m+[m[32mfrom django.core.cache import cache[m
+[32m+[m[32mfrom django.http import HttpResponseRedirect, Http404[m
+[32m+[m[32mfrom django.urls import reverse[m
+[32m+[m[32mfrom .models import Flight, Airport, Booking, Service, User, LoyaltyLevel[m
+ from .forms import BookingForm, ServiceForm[m
+ [m
+ [m
+ def index(request):[m
+[31m-    moscow_flights = Flight.objects.select_related('origin', 'destination').filter([m
+[31m-        origin__city__icontains='Москва'[m
+[31m-    ).order_by('departure_time')[:5][m
+[32m+[m[32m    """Главная страница с виджетами"""[m
+[32m+[m[32m    visits = request.session.get('visits', 0)[m
+[32m+[m[32m    visits += 1[m
+[32m+[m[32m    request.session['visits'] = visits[m
+[32m+[m[32m    request.session['last_visit'] = timezone.now().strftime("%d.%m.%Y %H:%M")[m
+[32m+[m
+[32m+[m[32m    # ============================================================[m
+[32m+[m[32m    # ВИДЖЕТ 1: "Популярные направления" (агрегация COUNT + TOP-3)[m
+[32m+[m[32m    # ============================================================[m
+[32m+[m[32m    popular_destinations = Flight.objects.filter([m
+[32m+[m[32m        status='SCH',[m
+[32m+[m[32m        departure_time__gte=timezone.now()[m
+[32m+[m[32m    ).values([m
+[32m+[m[32m        'destination__city',[m
+[32m+[m[32m        'destination__code',[m
+[32m+[m[32m        'destination__photo',  # Добавлено фото[m
+[32m+[m[32m        'destination_id'[m
+[32m+[m[32m    ).annotate([m
+[32m+[m[32m        flight_count=Count('id')[m
+[32m+[m[32m    ).order_by('-flight_count')[:3][m
+[32m+[m
+[32m+[m[32m    # ============================================================[m
+[32m+[m[32m    # ВИДЖЕТ 2: "Горячие предложения"[m
+[32m+[m[32m    # ============================================================[m
+[32m+[m[32m    min_price = Flight.objects.filter([m
+[32m+[m[32m        status='SCH', departure_time__gte=timezone.now()[m
+[32m+[m[32m    ).aggregate(Min('price'))['price__min'][m
+[32m+[m
+[32m+[m[32m    hot_deals = Flight.objects.select_related('origin', 'destination').filter([m
+[32m+[m[32m        status='SCH',[m
+[32m+[m[32m        departure_time__gte=timezone.now(),[m
+[32m+[m[32m        price__lte=float(min_price) * 1.5 if min_price else 10000[m
+[32m+[m[32m    ).order_by('price')[:3][m
+[32m+[m
+[32m+[m
+[32m+[m[32m    # ВИДЖЕТ 3: "Рейтинг путешественников"[m
+[32m+[m
+[32m+[m[32m    top_users = User.objects.annotate([m
+[32m+[m[32m        paid_bookings=Count('bookings', filter=Q(bookings__is_paid=True))[m
+[32m+[m[32m    ).filter([m
+[32m+[m[32m        paid_bookings__gt=0[m
+[32m+[m[32m    ).select_related('loyalty_level').order_by('-paid_bookings')[:5][m
+[32m+[m
+[32m+[m
+[32m+[m[32m    # ОБЩАЯ СТАТИСТИКА[m
+[32m+[m
+[32m+[m[32m    stats = Flight.objects.filter(status='SCH').aggregate([m
+[32m+[m[32m        total_flights=Count('id'),[m
+[32m+[m[32m        avg_price=Avg('price'),[m
+[32m+[m[32m        min_price=Min('price'),[m
+[32m+[m[32m        max_price=Max('price')[m
+[32m+[m[32m    )[m
+ [m
+[31m-    active_flights = Flight.objects.exclude(status=Flight.FlightStatus.CANCELLED)[m
+[31m-    avg_price = active_flights.aggregate(Avg('price'))[m
+[31m-    scheduled_flights = Flight.scheduled.all()[:3][m
+[31m-    expensive_flights = Flight.objects.filter(price__gt=5000)[:3][m
+[32m+[m[32m    user_discount = 0[m
+[32m+[m[32m    if request.user.is_authenticated:[m
+[32m+[m[32m        request.user.update_loyalty()[m
+[32m+[m[32m        user_discount = request.user.personal_discount[m
+ [m
+     context = {[m
+[31m-        'moscow_flights': moscow_flights,[m
+[31m-        'avg_price': avg_price['price__avg'],[m
+[31m-        'scheduled_flights': scheduled_flights,[m
+[31m-        'expensive_flights': expensive_flights,[m
+[32m+[m[32m        'popular_destinations': popular_destinations,[m
+[32m+[m[32m        'hot_deals': hot_deals,[m
+[32m+[m[32m        'top_users': top_users,[m
+[32m+[m[32m        'stats': stats,[m
+[32m+[m[32m        'visits': visits,[m
+[32m+[m[32m        'user_discount': user_discount,[m
+     }[m
+     return render(request, 'flights/index.html', context)[m
+ [m
+ [m
+[32m+[m[32mdef flight_detail(request, pk):[m
+[32m+[m[32m    """Страница конкретного рейса"""[m
+[32m+[m[32m    flight = get_object_or_404(Flight.objects.select_related('origin', 'destination'), pk=pk)[m
+[32m+[m
+[32m+[m[32m    similar_flights = Flight.objects.filter([m
+[32m+[m[32m        destination=flight.destination,[m
+[32m+[m[32m        status='SCH',[m
+[32m+[m[32m        departure_time__gte=timezone.now()[m
+[32m+[m[32m    ).exclude(pk=flight.pk).order_by('price')[:4][m
+[32m+[m
+[32m+[m[32m    bookings = flight.bookings.select_related('user').filter(is_paid=True)[:5][m
+[32m+[m
+[32m+[m[32m    return render(request, 'flights/flight_detail.html', {[m
+[32m+[m[32m        'flight': flight,[m
+[32m+[m[32m        'similar_flights': similar_flights,[m
+[32m+[m[32m        'bookings': bookings,[m
+[32m+[m[32m    })[m
+[32m+[m
+[32m+[m
+ def flight_list(request):[m
+[31m-    flights = Flight.objects.select_related('origin', 'destination').all().order_by('price')[m
+[32m+[m[32m    """Поиск и список рейсов"""[m
+[32m+[m[32m    flights = Flight.objects.select_related('origin', 'destination').filter([m
+[32m+[m[32m        departure_time__gte=timezone.now()[m
+[32m+[m[32m    )[m
+[32m+[m
+[32m+[m[32m    search = request.GET.get('search', '')[m
+[32m+[m[32m    if search:[m
+[32m+[m[32m        flights = flights.filter([m
+[32m+[m[32m            Q(origin__city__icontains=search) |[m
+[32m+[m[32m            Q(destination__city__icontains=search) |[m
+[32m+[m[32m            Q(flight_number__icontains=search)[m
+[32m+[m[32m        )[m
+ [m
+[31m-    paginator = Paginator(flights, 5)[m
+[32m+[m[32m    flights = flights.order_by('price')[m
+[32m+[m[32m    total = flights.count()[m
+[32m+[m
+[32m+[m[32m    paginator = Paginator(flights, 10)[m
+     page = request.GET.get('page')[m
+     try:[m
+         flights_page = paginator.page(page)[m
+[36m@@ -40,27 +127,16 @@[m [mdef flight_list(request):[m
+     except EmptyPage:[m
+         flights_page = paginator.page(paginator.num_pages)[m
+ [m
+[31m-    return render(request, 'flights/flight_list.html', {'flights': flights_page})[m
+[31m-[m
+[31m-[m
+[31m-def flight_detail(request, pk):[m
+[31m-    flight = get_object_or_404([m
+[31m-        Flight.objects.prefetch_related([m
+[31m-            Prefetch('bookings', queryset=Booking.objects.filter(is_paid=True))[m
+[31m-        ),[m
+[31m-        pk=pk[m
+[31m-    )[m
+[31m-[m
+[31m-    paid_bookings = flight.bookings.filter(is_paid=True)[m
+[31m-[m
+[31m-    return render(request, 'flights/flight_detail.html', {[m
+[31m-        'flight': flight,[m
+[31m-        'paid_count': paid_bookings.count()[m
+[32m+[m[32m    return render(request, 'flights/flight_list.html', {[m
+[32m+[m[32m        'flights': flights_page,[m
+[32m+[m[32m        'search': search,[m
+[32m+[m[32m        'total': total,[m
+     })[m
+ [m
+ [m
+ @login_required[m
+ def booking_create(request):[m
+[32m+[m[32m    """Создание бронирования с применением скидки"""[m
+     if request.method == 'POST':[m
+         form = BookingForm(request.POST)[m
+         if form.is_valid():[m
+[36m@@ -68,57 +144,58 @@[m [mdef booking_create(request):[m
+             booking.user = request.user[m
+             booking.save()[m
+             form.save_m2m()[m
+[31m-            messages.success(request, 'Бронирование успешно создано!')[m
+[31m-            return redirect('flights:booking_detail', pk=booking.pk)[m
+[32m+[m[32m            request.user.update_loyalty()[m
+[32m+[m[32m            messages.success(request, 'Бронирование создано!')[m
+[32m+[m[32m            url = reverse('flights:booking_detail', kwargs={'pk': booking.pk})[m
+[32m+[m[32m            return HttpResponseRedirect(url)[m
+     else:[m
+         form = BookingForm()[m
+ [m
+[31m-    return render(request, 'flights/booking_form.html', {'form': form, 'title': 'Создание бронирования'})[m
+[32m+[m[32m    user_discount = request.user.personal_discount if request.user.is_authenticated else 0[m
+[32m+[m[32m    return render(request, 'flights/booking_form.html', {[m
+[32m+[m[32m        'form': form,[m
+[32m+[m[32m        'title': 'Создание бронирования',[m
+[32m+[m[32m        'user_discount': user_discount,[m
+[32m+[m[32m    })[m
+ [m
+ [m
+ @login_required[m
+ def booking_detail(request, pk):[m
+[31m-    booking = get_object_or_404([m
+[31m-        Booking.objects.select_related('user', 'flight__origin', 'flight__destination')[m
+[31m-                       .prefetch_related('services'),[m
+[31m-        pk=pk[m
+[31m-    )[m
+[31m-    return render(request, 'flights/booking_detail.html', {'booking': booking})[m
+[32m+[m[32m    booking = get_object_or_404(Booking.objects.select_related('user', 'flight__origin', 'flight__destination').prefetch_related('services'), pk=pk)[m
+[32m+[m[32m    final_price = request.user.get_final_price(booking.flight.price) if request.user.is_authenticated else booking.flight.price[m
+[32m+[m[32m    return render(request, 'flights/booking_detail.html', {[m
+[32m+[m[32m        'booking': booking,[m
+[32m+[m[32m        'final_price': final_price,[m
+[32m+[m[32m    })[m
+ [m
+ [m
+ @login_required[m
+ def booking_edit(request, pk):[m
+[31m-    booking = get_object_or_404(Booking, pk=pk, user=request.user)[m
+[31m-[m
+[32m+[m[32m    booking = get_object_or_404(Booking, pk=pk)[m
+     if request.method == 'POST':[m
+[31m-        form = BookingForm(request.POST, instance=booking)[m
+[31m-        if form.is_valid():[m
+[31m-            form.save()[m
+[31m-            messages.success(request, 'Бронирование обновлено!')[m
+[31m-            return redirect('flights:booking_detail', pk=booking.pk)[m
+[31m-    else:[m
+[31m-        form = BookingForm(instance=booking)[m
+[31m-[m
+[31m-    return render(request, 'flights/booking_form.html', {'form': form, 'title': 'Редактирование бронирования'})[m
+[32m+[m[32m        Booking.objects.filter(pk=pk).update(is_paid=request.POST.get('is_paid', False))[m
+[32m+[m[32m        request.user.update_loyalty()[m
+[32m+[m[32m        messages.success(request, 'Статус обновлён!')[m
+[32m+[m[32m        url = reverse('flights:booking_detail', kwargs={'pk': pk})[m
+[32m+[m[32m        return HttpResponseRedirect(url)[m
+[32m+[m[32m    return render(request, 'flights/booking_edit.html', {'booking': booking})[m
+ [m
+ [m
+ @login_required[m
+ def booking_delete(request, pk):[m
+[31m-    booking = get_object_or_404(Booking, pk=pk, user=request.user)[m
+[31m-[m
+[32m+[m[32m    booking = get_object_or_404(Booking, pk=pk)[m
+     if request.method == 'POST':[m
+         booking.delete()[m
+[32m+[m[32m        request.user.update_loyalty()[m
+         messages.success(request, 'Бронирование удалено!')[m
+[31m-        return redirect('flights:booking_list')[m
+[31m-[m
+[32m+[m[32m        url = reverse('flights:booking_list')[m
+[32m+[m[32m        return HttpResponseRedirect(url)[m
+     return render(request, 'flights/booking_confirm_delete.html', {'booking': booking})[m
+ [m
+ [m
+ @login_required[m
+ def booking_list(request):[m
+[31m-    bookings = Booking.objects.select_related('user', 'flight').filter([m
+[31m-        user=request.user[m
+[31m-    ).order_by('-created_at')[m
+[32m+[m[32m    bookings = Booking.objects.filter(user=request.user).order_by('-created_at')[m
+     return render(request, 'flights/booking_list.html', {'bookings': bookings})[m
+ [m
+ [m
+[36m@@ -134,36 +211,34 @@[m [mdef service_create(request):[m
+         if form.is_valid():[m
+             form.save()[m
+             messages.success(request, 'Услуга создана!')[m
+[31m-            return redirect('flights:service_list')[m
+[32m+[m[32m            url = reverse('flights:service_list')[m
+[32m+[m[32m            return HttpResponseRedirect(url)[m
+     else:[m
+         form = ServiceForm()[m
+[31m-[m
+     return render(request, 'flights/service_form.html', {'form': form, 'title': 'Добавление услуги'})[m
+ [m
+ [m
+ @login_required[m
+ def service_edit(request, pk):[m
+     service = get_object_or_404(Service, pk=pk)[m
+[31m-[m
+     if request.method == 'POST':[m
+         form = ServiceForm(request.POST, instance=service)[m
+         if form.is_valid():[m
+             form.save()[m
+             messages.success(request, 'Услуга обновлена!')[m
+[31m-            return redirect('flights:service_list')[m
+[32m+[m[32m            url = reverse('flights:service_list')[m
+[32m+[m[32m            return HttpResponseRedirect(url)[m
+     else:[m
+         form = ServiceForm(instance=service)[m
+[31m-[m
+     return render(request, 'flights/service_form.html', {'form': form, 'title': 'Редактирование услуги'})[m
+ [m
+ [m
+ @login_required[m
+ def service_delete(request, pk):[m
+     service = get_object_or_404(Service, pk=pk)[m
+[31m-[m
+     if request.method == 'POST':[m
+         service.delete()[m
+         messages.success(request, 'Услуга удалена!')[m
+[31m-        return redirect('flights:service_list')[m
+[31m-[m
+[32m+[m[32m        url = reverse('flights:service_list')[m
+[32m+[m[32m        return HttpResponseRedirect(url)[m
+     return render(request, 'flights/service_confirm_delete.html', {'service': service})[m
+\ No newline at end of file[m
