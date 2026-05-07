@@ -1,39 +1,106 @@
 {% extends 'flights/base.html' %}
-{% load flight_tags %}
+{% load static %}
 
-{% block title %}Главная - SkyFinder{% endblock %}
+{% block title %}SkyFinder — дешёвые авиабилеты{% endblock %}
 
 {% block content %}
-    <h1>Добро пожаловать в SkyFinder</h1>
-    
-    <p>Текущее время: {% current_time %}</p>
-    <p>{% user_greeting %}</p>
-
-    <div class="stats">
-        <h2>Статистика</h2>
-        <p>Рейсов из Москвы: {{ moscow_flights|length }}</p>
-        <p>Средняя цена билета: {{ avg_price|floatformat:2 }} ₽</p>
+    <!-- ГЕРОЙ -->
+    <div class="hero">
+        <h1>Найдите идеальный рейс</h1>
+        <p>Откройте для себя лучшие предложения по авиабилетам с системой лояльности</p>
+        {% if user.is_authenticated and user_discount > 0 %}
+            <p style="margin-top: 20px; font-size: 22px; font-weight: 700; color: #ffd700; letter-spacing: 1px;">
+                ★ Ваша скидка {{ user_discount }}% ★
+            </p>
+        {% endif %}
     </div>
 
-    <h3>Дешёвые рейсы (до 5000₽):</h3>
-    {% get_cheap_flights 3 as cheap_flights %}
-    {% for flight in cheap_flights %}
-        <div class="flight-card">
-            <strong>{{ flight.flight_number }}</strong><br>
-            {{ flight.origin.city }} → {{ flight.destination.city }}<br>
-            <span class="price">{{ flight.price }} ₽</span>
+    <!-- СТАТИСТИКА -->
+    <div class="stats-row">
+        <div class="stat-item">
+            <div class="stat-value">{{ stats.total_flights|default:"0" }}</div>
+            <div class="stat-label">Доступных рейсов</div>
         </div>
-    {% empty %}
-        <p>Дешёвых рейсов пока нет</p>
-    {% endfor %}
+        <div class="stat-item">
+            <div class="stat-value">{{ stats.avg_price|floatformat:"0"|default:"0" }} ₽</div>
+            <div class="stat-label">Средняя цена</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">от {{ stats.min_price|floatformat:"0"|default:"0" }} ₽</div>
+            <div class="stat-label">Минимальная цена</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">{{ visits }}</div>
+            <div class="stat-label">Посещений сегодня</div>
+        </div>
+    </div>
 
-    <h3>Рейсы по расписанию:</h3>
-    {% for flight in scheduled_flights %}
-        <div class="flight-card">
-            <strong>{{ flight.flight_number }}</strong><br>
-            {{ flight.origin.city }} → {{ flight.destination.city }}<br>
-            Вылет: {{ flight.departure_time|date:"d.m.Y H:i" }}<br>
-            <span class="price">{{ flight.price }} ₽</span>
+    <!-- ВИДЖЕТ 1: Популярные направления -->
+    <h2 class="section-title">Популярные направления</h2>
+    <div class="cards-grid">
+        {% for dest in popular_destinations %}
+        <a href="{% url 'flights:flight_list' %}?search={{ dest.destination__city }}" class="card" style="text-decoration: none; color: inherit;">
+            {% if dest.destination__photo %}
+                <img src="/media/{{ dest.destination__photo }}" alt="{{ dest.destination__city }}" class="destination-photo">
+            {% else %}
+                <img src="{% static 'flights/images/cities/default.jpg' %}" alt="{{ dest.destination__city }}" class="destination-photo">
+            {% endif %}
+            <div class="card-destination">{{ dest.destination__city }}</div>
+            <div style="font-weight: 700; color: var(--blue);">
+                {{ dest.flight_count }}
+                {% if dest.flight_count == 1 %}
+                    рейс
+                {% elif dest.flight_count >= 2 and dest.flight_count <= 4 %}
+                    рейса
+                {% else %}
+                    рейсов
+                {% endif %}
+            </div>
+        </a>
+        {% empty %}
+        <div class="empty-state" style="grid-column: 1/-1;">
+            <h3>Направлений пока нет</h3>
+            <p>Добавьте рейсы в админке</p>
         </div>
-    {% endfor %}
+        {% endfor %}
+    </div>
+
+    <!-- ВИДЖЕТ 2: Горячие предложения -->
+    <h2 class="section-title">Горячие предложения</h2>
+    <div class="cards-grid">
+        {% for deal in hot_deals %}
+        <a href="{% url 'flights:flight_detail' deal.id %}" class="card">
+            <div class="card-destination">{{ deal.origin.city }} → {{ deal.destination.city }}</div>
+            <div class="card-subtitle">{{ deal.flight_number }} • {{ deal.departure_time|date:"d.m H:i" }}</div>
+            <div class="card-price">{{ deal.price }} ₽</div>
+        </a>
+        {% empty %}
+        <div class="empty-state" style="grid-column: 1/-1;">
+            <h3>Горячих предложений пока нет</h3>
+            <p>Добавьте больше рейсов в админке</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ВИДЖЕТ 3: Рейтинг путешественников -->
+    <h2 class="section-title">Рейтинг путешественников</h2>
+    <div class="card">
+        {% for user_rank in top_users %}
+        <div class="user-rank">
+            <div class="rank-number">{{ forloop.counter }}</div>
+            <div class="rank-name">
+                {{ user_rank.username }}
+                {% if user_rank.loyalty_level %}
+                    <span class="card-badge badge-purple">{{ user_rank.loyalty_level.icon }} {{ user_rank.loyalty_level.name }}</span>
+                {% endif %}
+            </div>
+            <div class="rank-score">{{ user_rank.paid_bookings }} броней</div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <h3>Пока нет данных о рейтинге</h3>
+            <p>Создайте бронирования для пользователей</p>
+        </div>
+        {% endfor %}
+    </div>
 {% endblock %}

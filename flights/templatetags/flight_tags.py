@@ -1,3 +1,4 @@
+# flights/templatetags/flight_tags.py
 from django import template
 from django.utils import timezone
 from ..models import Flight
@@ -17,4 +18,9 @@ def user_greeting(context):
 
 @register.simple_tag
 def get_cheap_flights(limit=3):
-    return Flight.objects.filter(price__lt=5000).order_by('price')[:limit]
+    # Показываем только рейсы "По расписанию" (SCH) и дешевле 5000₽
+    return Flight.objects.filter(
+        price__lt=5000,
+        status='SCH',
+        departure_time__gte=timezone.now()  # только будущие рейсы
+    ).order_by('price')[:limit]

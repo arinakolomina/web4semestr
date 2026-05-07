@@ -1,41 +1,61 @@
 {% extends 'flights/base.html' %}
 
-{% block title %}Бронирование #{{ booking.id }} - SkyFinder{% endblock %}
+{% block title %}Бронирование №{{ booking.id }} — SkyFinder{% endblock %}
 
 {% block content %}
-    <h1>Бронирование #{{ booking.id }}</h1>
-    
-    <div class="flight-card">
-        <h2>Информация о рейсе</h2>
-        <p><strong>Рейс:</strong> {{ booking.flight.flight_number }}</p>
-        <p><strong>Маршрут:</strong> {{ booking.flight.origin.city }} → {{ booking.flight.destination.city }}</p>
-        <p><strong>Вылет:</strong> {{ booking.flight.departure_time|date:"d.m.Y H:i" }}</p>
-        <p><strong>Цена билета:</strong> {{ booking.flight.price }} ₽</p>
-        
-        <h2>Услуги</h2>
-        {% if booking.services.all %}
-            <ul>
-                {% for service in booking.services.all %}
-                    <li>{{ service.name }} - {{ service.price }} ₽</li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p>Дополнительные услуги не выбраны</p>
-        {% endif %}
-        
-        <p><strong>Статус оплаты:</strong> 
-            {% if booking.is_paid %}
-                <span style="color: green;">Оплачено</span>
-            {% else %}
-                <span style="color: orange;">Не оплачено</span>
+    <h1>Бронирование №{{ booking.id }}</h1>
+
+    <div class="form-card">
+        <div style="margin-bottom: 20px;">
+            <div style="font-weight: 600; color: var(--text-light); margin-bottom: 4px;">Рейс</div>
+            <div style="font-size: 18px; font-weight: 700;">{{ booking.flight.flight_number }}</div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <div style="font-weight: 600; color: var(--text-light); margin-bottom: 4px;">Маршрут</div>
+            <div>{{ booking.flight.origin.city }} → {{ booking.flight.destination.city }}</div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <div style="font-weight: 600; color: var(--text-light); margin-bottom: 4px;">Вылет</div>
+            <div>{{ booking.flight.departure_time|date:"d.m.Y H:i" }}</div>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <div style="font-weight: 600; color: var(--text-light); margin-bottom: 4px;">Цена</div>
+            <div style="font-size: 22px; font-weight: 800; color: var(--orange);">{{ booking.flight.price }} ₽</div>
+            {% if final_price != booking.flight.price %}
+                <div style="font-size: 14px; color: var(--green);">Со скидкой: {{ final_price|floatformat:"0" }} ₽</div>
             {% endif %}
-        </p>
-        <p><strong>Дата создания:</strong> {{ booking.created_at|date:"d.m.Y H:i" }}</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <div style="font-weight: 600; color: var(--text-light); margin-bottom: 4px;">Статус</div>
+            {% if booking.is_paid %}
+                <span class="card-badge badge-green" style="font-size: 14px;">Оплачено</span>
+            {% else %}
+                <span class="card-badge" style="background: #fee2e2; color: #991b1b; font-size: 14px;">Не оплачено</span>
+            {% endif %}
+        </div>
+
+        {% if booking.services.all %}
+        <div style="margin-bottom: 20px;">
+            <div style="font-weight: 600; color: var(--text-light); margin-bottom: 4px;">Услуги</div>
+            {% for service in booking.services.all %}
+                <span class="card-badge badge-blue" style="margin: 2px;">{{ service.name }}</span>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div style="margin-bottom: 20px;">
+            <div style="font-weight: 600; color: var(--text-light); margin-bottom: 4px;">Дата создания</div>
+            <div>{{ booking.created_at|date:"d.m.Y H:i" }}</div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 24px;">
+            <a href="{% url 'flights:booking_edit' booking.pk %}" class="btn btn-outline">Изменить статус</a>
+            <a href="{% url 'flights:booking_delete' booking.pk %}" class="btn btn-danger">Удалить</a>
+            <a href="{% url 'flights:booking_list' %}" class="btn btn-outline">Назад</a>
+        </div>
     </div>
-    
-    <p>
-        <a href="{% url 'flights:booking_edit' booking.pk %}">Редактировать</a> |
-        <a href="{% url 'flights:booking_delete' booking.pk %}" style="color: red;">Удалить</a> |
-        <a href="{% url 'flights:booking_list' %}">Назад к списку</a>
-    </p>
 {% endblock %}

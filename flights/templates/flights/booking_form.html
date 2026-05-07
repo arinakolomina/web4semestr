@@ -1,33 +1,57 @@
 {% extends 'flights/base.html' %}
 
-{% block title %}{{ title }} - SkyFinder{% endblock %}
+{% block title %}{{ title }} — SkyFinder{% endblock %}
 
 {% block content %}
     <h1>{{ title }}</h1>
-    
-    <form method="post">
-        {% csrf_token %}
-        
-        {% for field in form %}
-            <div style="margin-bottom: 15px;">
-                <label for="{{ field.id_for_label }}">
-                    <strong>{{ field.label }}</strong>
-                </label><br>
-                {{ field }}
-                {% if field.help_text %}
-                    <small style="color: #666;">{{ field.help_text }}</small>
-                {% endif %}
-                {% if field.errors %}
-                    <div style="color: red;">
-                        {{ field.errors }}
-                    </div>
-                {% endif %}
+
+    <div class="form-card">
+        {% if user_discount > 0 %}
+            <div class="alert alert-success">
+                Ваша персональная скидка: <strong>{{ user_discount }}%</strong>
             </div>
-        {% endfor %}
-        
-        <button type="submit" style="padding: 10px 20px; background: #2ecc71; color: white; border: none; border-radius: 5px; cursor: pointer;">
-            Сохранить
-        </button>
-        <a href="{% url 'flights:booking_list' %}" style="margin-left: 10px;">Отмена</a>
-    </form>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label class="form-label" for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                    </label>
+
+                    {% if field.name == 'services' %}
+                        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+                            {% for checkbox in field %}
+                                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; background: #f8f9fa; padding: 10px 16px; border-radius: 10px; border: 1px solid #e0e0e0; transition: all 0.2s;">
+                                    {{ checkbox.tag }}
+                                    <span>{{ checkbox.choice_label }}</span>
+                                </label>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ field }}
+                    {% endif %}
+
+                    {% if field.help_text %}
+                        <div style="font-size: 13px; color: var(--text-light); margin-top: 4px;">
+                            {{ field.help_text }}
+                        </div>
+                    {% endif %}
+
+                    {% if field.errors %}
+                        <div class="error-text">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <div style="display: flex; gap: 10px; margin-top: 24px;">
+                <button type="submit" class="btn btn-primary">Создать бронирование</button>
+                <a href="{% url 'flights:booking_list' %}" class="btn btn-outline">Отмена</a>
+            </div>
+        </form>
+    </div>
 {% endblock %}

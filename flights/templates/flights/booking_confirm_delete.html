@@ -1,21 +1,24 @@
 {% extends 'flights/base.html' %}
 
-{% block title %}Удаление бронирования - SkyFinder{% endblock %}
+{% block title %}Удаление бронирования — SkyFinder{% endblock %}
 
 {% block content %}
-    <h1>Удаление бронирования #{{ booking.id }}</h1>
-    
-    <div class="flight-card">
-        <p>Вы уверены, что хотите удалить бронирование на рейс <strong>{{ booking.flight.flight_number }}</strong>?</p>
-        <p>Маршрут: {{ booking.flight.origin.city }} → {{ booking.flight.destination.city }}</p>
-        <p>Дата вылета: {{ booking.flight.departure_time|date:"d.m.Y H:i" }}</p>
+    <h1>Удаление бронирования</h1>
+
+    <div class="form-card" style="text-align: center;">
+        <div style="font-size: 48px; margin-bottom: 16px;">🗑️</div>
+        <h3 style="margin-bottom: 12px;">Вы уверены, что хотите удалить бронирование №{{ booking.id }}?</h3>
+        <p style="color: var(--text-light); margin-bottom: 8px;">
+            Рейс: <strong>{{ booking.flight.flight_number }}</strong>
+        </p>
+        <p style="color: var(--text-light); margin-bottom: 24px;">
+            {{ booking.flight.origin.city }} → {{ booking.flight.destination.city }}
+        </p>
+
+        <form method="post" style="display: flex; gap: 10px; justify-content: center;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Да, удалить</button>
+            <a href="{% url 'flights:booking_list' %}" class="btn btn-outline">Отмена</a>
+        </form>
     </div>
-    
-    <form method="post">
-        {% csrf_token %}
-        <button type="submit" style="padding: 10px 20px; background: #e74c3c; color: white; border: none; border-radius: 5px; cursor: pointer;">
-            Да, удалить
-        </button>
-        <a href="{% url 'flights:booking_detail' booking.pk %}" style="margin-left: 10px;">Отмена</a>
-    </form>
 {% endblock %}

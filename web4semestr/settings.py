@@ -20,12 +20,12 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
-    # 'debug_toolbar',  # ВРЕМЕННО ОТКЛЮЧЕНО
+    'simple_history',
+    'import_export',
     'flights.apps.FlightsConfig',
 ]
 
 MIDDLEWARE = [
-    # 'debug_toolbar.middleware.DebugToolbarMiddleware',  # ВРЕМЕННО ОТКЛЮЧЕНО
     'django.middleware.security.SecurityMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -75,12 +75,20 @@ USE_I18N = True
 USE_TZ = True
 
 STATIC_URL = 'static/'
+
+# === РАЗДАЧА МЕДИАФАЙЛОВ ===
 MEDIA_URL = '/media/'
 MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-# Кастомная модель пользователя
 AUTH_USER_MODEL = 'flights.User'
 
-# INTERNAL_IPS = ['127.0.0.1']  # Закомментировано вместе с debug-toolbar
+# === КЭШ-ФРЕЙМВОРК ===
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        'LOCATION': 'unique-snowflake',
+    }
+}
+CACHE_MIDDLEWARE_SECONDS = 600

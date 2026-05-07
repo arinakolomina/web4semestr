@@ -1,47 +1,82 @@
 {% extends 'flights/base.html' %}
 
-{% block title %}Все рейсы - SkyFinder{% endblock %}
+{% block title %}Рейсы — SkyFinder{% endblock %}
 
 {% block content %}
-    <h1>Все доступные рейсы</h1>
-    
-    {% for flight in flights %}
-        <div class="flight-card">
-            <h3>
-                <a href="{% url 'flights:flight_detail' flight.id %}">
-                    {{ flight.flight_number }}
-                </a>
-            </h3>
-            <p>
-                {{ flight.origin.city }} ({{ flight.origin.code }}) 
-                → 
-                {{ flight.destination.city }} ({{ flight.destination.code }})
-            </p>
-            <p>Вылет: {{ flight.departure_time|date:"d.m.Y H:i" }}</p>
-            <p>Прилёт: {{ flight.arrival_time|date:"d.m.Y H:i" }}</p>
-            <p>Статус: {{ flight.get_status_display }}</p>
-            <p class="price">{{ flight.price }} ₽</p>
-        </div>
-    {% empty %}
-        <p>Рейсов пока нет</p>
-    {% endfor %}
-    
-    {# ПУНКТ: Пагинация #}
-    <div class="pagination">
-        <span class="step-links">
-            {% if flights.has_previous %}
-                <a href="?page=1">&laquo; первая</a>
-                <a href="?page={{ flights.previous_page_number }}">предыдущая</a>
+    <h1>Доступные рейсы</h1>
+
+    <!-- ПОИСК -->
+    <div class="search-box">
+        <form method="get" style="display: flex; gap: 12px; width: 100%;">
+            <input type="text" name="search" class="search-input" placeholder="Поиск по городу или номеру рейса..." value="{{ search }}">
+            <button type="submit" class="btn btn-primary">Найти</button>
+            {% if search %}
+                <a href="{% url 'flights:flight_list' %}" class="btn btn-outline">Сбросить</a>
             {% endif %}
-            
-            <span class="current">
-                Страница {{ flights.number }} из {{ flights.paginator.num_pages }}
-            </span>
-            
-            {% if flights.has_next %}
-                <a href="?page={{ flights.next_page_number }}">следующая</a>
-                <a href="?page={{ flights.paginator.num_pages }}">последняя &raquo;</a>
-            {% endif %}
-        </span>
+        </form>
     </div>
+
+    {% if search %}
+        <p style="color: var(--text-light); margin-bottom: 16px;">
+            Найдено: <strong>{{ total }}</strong> рейсов по запросу "{{ search }}"
+        </p>
+    {% endif %}
+
+    <!-- КАРТОЧКИ РЕЙСОВ -->
+    <div class="cards-grid">
+        {% for flight in flights %}
+        <a href="{% url 'flights:flight_detail' flight.id %}" class="card" style="padding: 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                <div>
+                    <div style="font-size: 20px; font-weight: 700;">{{ flight.flight_number }}</div>
+                    <div style="font-size: 14px; color: var(--text-light);">{{ flight.origin.city }} → {{ flight.destination.city }}</div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 22px; font-weight: 800; color: var(--orange);">{{ flight.price }} ₽</div>
+                    <div style="font-size: 13px; color: var(--text-light);">за билет</div>
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #f0f0f0;">
+                <div>
+                    <div style="font-weight: 600;">{{ flight.departure_time|date:"d.m.Y" }}</div>
+                    <div style="font-size: 14px; color: var(--text-light);">{{ flight.departure_time|date:"H:i" }} – {{ flight.arrival_time|date:"H:i" }}</div>
+                </div>
+                <div>
+                    {% if flight.status == 'SCH' %}
+                        <span class="card-badge badge-green">По расписанию</span>
+                    {% elif flight.status == 'DEL' %}
+                        <span class="card-badge" style="background: #fed7aa; color: #92400e;">Задержан</span>
+                    {% elif flight.status == 'CAN' %}
+                        <span class="card-badge" style="background: #fee2e2; color: #991b1b;">Отменён</span>
+                    {% else %}
+                        <span class="card-badge badge-blue">Вылетел</span>
+                    {% endif %}
+                </div>
+            </div>
+        </a>
+        {% empty %}
+        <div class="empty-state" style="grid-column: 1/-1;">
+            <div class="icon">✈️</div>
+            <h3>Рейсов не найдено</h3>
+            <p>Попробуйте изменить поисковый запрос</p>
+            <a href="{% url 'flights:flight_list' %}" class="btn btn-primary">Показать все</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ПАГИНАЦИЯ -->
+    {% if flights.has_other_pages %}
+    <div class="pagination">
+        {% if flights.has_previous %}
+            <a href="?page=1{% if search %}&search={{ search }}{% endif %}">«</a>
+            <a href="?page={{ flights.previous_page_number }}{% if search %}&search={{ search }}{% endif %}">‹</a>
+        {% endif %}
+        <span class="current">{{ flights.number }} из {{ flights.paginator.num_pages }}</span>
+        {% if flights.has_next %}
+            <a href="?page={{ flights.next_page_number }}{% if search %}&search={{ search }}{% endif %}">›</a>
+            <a href="?page={{ flights.paginator.num_pages }}{% if search %}&search={{ search }}{% endif %}">»</a>
+        {% endif %}
+    </div>
+    {% endif %}
 {% endblock %}

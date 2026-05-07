@@ -1,35 +1,39 @@
 {% extends 'flights/base.html' %}
 
-{% block title %}Услуги - SkyFinder{% endblock %}
+{% block title %}Услуги — SkyFinder{% endblock %}
 
 {% block content %}
     <h1>Дополнительные услуги</h1>
-    
-    <p>
-        <a href="{% url 'flights:service_create' %}" style="display: inline-block; padding: 10px 20px; background: #2ecc71; color: white; text-decoration: none; border-radius: 5px;">
-            + Добавить услугу
-        </a>
-    </p>
-    
+
+    {% if user.is_staff %}
+    <div style="margin-bottom: 20px;">
+        <a href="{% url 'flights:service_create' %}" class="btn btn-primary">+ Добавить услугу</a>
+    </div>
+    {% endif %}
+
     {% if messages %}
         {% for message in messages %}
-            <div style="padding: 10px; background: #d4edda; border-radius: 5px; margin-bottom: 15px;">
-                {{ message }}
-            </div>
+            <div class="alert alert-success">{{ message }}</div>
         {% endfor %}
     {% endif %}
-    
-    {% for service in services %}
-        <div class="flight-card">
-            <h3>{{ service.name }}</h3>
-            <p><strong>Цена:</strong> {{ service.price }} ₽</p>
-            <p>{{ service.description }}</p>
-            <p>
-                <a href="{% url 'flights:service_edit' service.pk %}">Редактировать</a> |
-                <a href="{% url 'flights:service_delete' service.pk %}" style="color: red;">Удалить</a>
-            </p>
+
+    <div class="cards-grid">
+        {% for service in services %}
+        <div class="card">
+            <div class="card-destination">{{ service.name }}</div>
+            <div class="card-price">{{ service.price }} ₽</div>
+            <p style="color: var(--text-light); margin-top: 8px;">{{ service.description|default:"Нет описания" }}</p>
+            {% if user.is_staff %}
+            <div style="margin-top: 12px; display: flex; gap: 8px;">
+                <a href="{% url 'flights:service_edit' service.pk %}" class="btn btn-outline btn-sm">Изменить</a>
+                <a href="{% url 'flights:service_delete' service.pk %}" class="btn btn-danger btn-sm">Удалить</a>
+            </div>
+            {% endif %}
         </div>
-    {% empty %}
-        <p>Услуг пока нет</p>
-    {% endfor %}
+        {% empty %}
+        <div class="empty-state" style="grid-column: 1/-1;">
+            <h3>Услуг пока нет</h3>
+        </div>
+        {% endfor %}
+    </div>
 {% endblock %}
